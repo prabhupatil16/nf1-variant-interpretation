@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NF1 variant tool</title>
+<style>
+:root{--bg:#f4f5f7;--ink:#1c2330;--soft:#5a6475;--line:#d9dee7;--card:#fff;--accent:#1f5fbf;--accent-ink:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--ink:#e8ebf0;--soft:#a5adba;--line:#3a4250;--card:#1d232c;--accent:#8ab4f8;--accent-ink:#10151c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:56rem;margin:0 auto;padding:1.5rem 1.2rem 3rem}
+h1{font-size:1.7rem;line-height:1.2;margin:0 0 .2rem;text-wrap:balance}
+.sub{color:var(--soft);margin:0 0 1.2rem}
+.ask{background:var(--card);border:1px solid var(--line);border-radius:.7rem;padding:1rem 1.2rem;margin:0 0 1rem}
+.ask label{display:block;font-weight:600;margin:0 0 .4rem}
+.row{display:flex;gap:.6rem;flex-wrap:wrap}
+.row input[type=text]{flex:1 1 16rem;min-width:0;font:inherit;padding:.6rem .8rem;border:1px solid var(--line);border-radius:.5rem;background:var(--bg);color:var(--ink)}
+button{font:inherit;cursor:pointer;border-radius:.5rem}
+.go{padding:.6rem 1.3rem;border:0;background:var(--accent);color:var(--accent-ink);font-weight:600}
+.go:disabled{opacity:.5;cursor:default}
+.chips{display:flex;gap:.4rem;flex-wrap:wrap;margin:.7rem 0 0;align-items:center;color:var(--soft);font-size:.9rem}
+.chips button{padding:.2rem .6rem;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:.9rem}
+fieldset{border:0;padding:0;margin:.8rem 0 0;font-size:.92rem;color:var(--soft)}
+fieldset legend{padding:0;margin:0 0 .2rem}
+fieldset label{display:inline-block;font-weight:400;margin:0 1.2rem 0 0;color:var(--ink)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#status{min-height:1.6rem;color:var(--soft);margin:.2rem 0 1rem}
+.nf-msg{background:var(--card);border:1px solid var(--line);border-left:.5rem solid #9a6700;border-radius:.6rem;padding:.8rem 1.2rem;margin:0 0 .8rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.6rem 1.2rem;margin:1.5rem 0 0;color:var(--soft);font-size:.95rem}
+details summary{cursor:pointer;color:var(--ink);font-weight:600}
+details ul{padding-left:1.2rem;margin:.5rem 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+{{STYLE}}
+</style>
+</head>
+<body>
+<main>
+  <h1>NF1 variant tool</h1>
+  <p class="sub">Type one change in the NF1 gene. The page reports the expected effect on the protein and on RNA splicing, how common the change is, and the evidence codes a laboratory can use. Research preview, version {{VERSION}}.</p>
+
+  <form class="ask" id="ask">
+    <label for="variant">NF1 variant, written as a DNA change</label>
+    <div class="row">
+      <input type="text" id="variant" name="variant" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="c.5425C&gt;T">
+      <button class="go" id="go" type="submit" disabled>Look up</button>
+    </div>
+    <div class="chips" id="chips"><span>Examples:</span>
+      <button type="button">c.5425C&gt;T</button>
+      <button type="button">c.3826C&gt;T</button>
+      <button type="button">c.1466A&gt;G</button>
+      <button type="button">c.5749+332A&gt;G</button>
+      <button type="button">c.2970_2972del</button>
+      <button type="button">c.528T&gt;A</button>
+    </div>
+    <fieldset>
+      <legend>Numbering of the name</legend>
+      <label><input type="radio" name="numbering" value="clinical" checked> Classic (NM_000267), used by most NF papers and LOVD</label>
+      <label><input type="radio" name="numbering" value="mane"> ClinVar (NM_001042492)</label>
+    </fieldset>
+  </form>
+
+  <p id="status" role="status" aria-live="polite">Loading the rule engine. This takes a few seconds the first time.</p>
+  <div id="result"></div>
+
+  <details>
+    <summary>What this page does, and what it sends</summary>
+    <ul>
+      <li>It reads the name you type and repairs common slips, and it tells you what it changed.</li>
+      <li>It asks the public Ensembl service for SpliceAI, REVEL, AlphaMissense, gnomAD and ClinVar values. Only the variant name is sent. Nothing is stored.</li>
+      <li>Evidence codes follow the ClinGen NF1 expert panel specification (CSpec GN109 v1.0, released 19 November 2026). At exon edges the page also shows Pangolin, scored in advance for every possible single-letter change, and recommends an RNA study when Pangolin is 0.2 or more and the panel's splicing rule gives no PP3. That flag never adds points.</li>
+      <li>It applies written rules to those values. No language model takes part. The rules are the same tested code as the study pipeline, running in your browser.</li>
+      <li>Why the flag: across published RNA studies, Pangolin at 0.2 caught 135 of 138 exon-edge splicing defects and the panel's splicing rule 95 of 136; among 89 pathogenic exon-edge variants in ClinVar that the study had not used before, 89 and 72. See the preprint for the false-alarm costs.</li>
+      <li>Research use only. It is not a diagnostic report. SpliceAI scores are free for academic and not-for-profit use.</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>Structures and papers to cite</summary>
+    <p>The structure notes in a report rest on these published structures and studies. Please cite the ones your work uses.</p>
+    <ul>
+      {{CITATIONS_HTML}}
+    </ul>
+  </details>
+</main>
+
+<script type="application/json" id="py-sources">{{PY_SOURCES_JSON}}</script>
+<script type="text/plain" id="structure-table">{{STRUCTURE_CSV}}</script>
+<script type="text/plain" id="partner-contacts">{{CONTACTS_CSV}}</script>
+<script type="text/plain" id="partner-regions">{{REGIONS_CSV}}</script>
+<script type="text/plain" id="partner-variants">{{LIPID_VARIANTS_CSV}}</script>
+<script type="text/plain" id="pangolin-table">{{PANGOLIN_CSV}}</script>
+<script type="module">
+const ENGINE_URLS = ["https://cdn.jsdelivr.net/npm/pyodide@{{PYODIDE_VERSION}}/", "./pyodide/"];
+const LOOKUP = "https://rest.ensembl.org/vep/human/hgvs/";
+const OPTIONS = "?content-type=application/json&AlphaMissense=1&SpliceAI=2&REVEL=1&mane=1&hgvs=1&numbers=1&domains=1";
+const $ = (id) => document.getElementById(id);
+const say = (text) => { $("status").textContent = text; };
+let api = null;
+
+async function loadEngine() {
+  const sources = JSON.parse($("py-sources").textContent);
+  let last;
+  for (const base of ENGINE_URLS) {
+    try {
+      const mod = await import(base + "pyodide.mjs");
+      const py = await mod.loadPyodide({ indexURL: base });
+      py.FS.mkdirTree("/app/nf1study");
+      for (const [path, text] of Object.entries(sources)) py.FS.writeFile("/app/" + path, text);
+      py.runPython("import sys\nsys.path.insert(0, '/app')");
+      const web = py.pyimport("nf1study.webapi");
+      web.set_structure_table($("structure-table").textContent);
+      web.set_partner_tables($("partner-contacts").textContent, $("partner-regions").textContent, $("partner-variants").textContent);
+      web.set_pangolin_table($("pangolin-table").textContent);
+      return web;
+    } catch (err) { last = err; }
+  }
+  throw last;
+}
+
+async function fetchOne(name) {
+  try {
+    const r = await fetch(LOOKUP + encodeURIComponent(name) + OPTIONS);
+    const body = await r.text();
+    if (r.ok) {
+      const data = JSON.parse(body);
+      return Array.isArray(data) && data.length ? { record: data[0] } : { error: "no result" };
+    }
+    let msg = body;
+    try { msg = JSON.parse(body).error || body; } catch (err) { /* plain text error */ }
+    return { error: "no result (HTTP " + r.status + "): " + msg };
+  } catch (err) {
+    return { error: "no connection to the lookup service" };
+  }
+}
+
+async function lookUp(text) {
+  const numbering = document.querySelector("input[name=numbering]:checked").value;
+  const results = {};
+  for (let round = 0; round < 6; round++) {
+    const out = JSON.parse(api.run(text, JSON.stringify(results), numbering));
+    if (!out.need) return out;
+    for (const name of out.need) results[name] = await fetchOne(name);
+  }
+  return { html: '<p class="nf-msg">The lookup did not finish. Please try again.</p>', count: 0 };
+}
+
+$("ask").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const text = $("variant").value.trim();
+  if (!api || !text) return;
+  $("go").disabled = true;
+  say("Looking up " + text + " …");
+  try {
+    const out = await lookUp(text);
+    $("result").innerHTML = out.html;
+    say(out.count ? "Done." : "No report could be made. See the note below.");
+  } catch (err) {
+    $("result").innerHTML = "";
+    say("Something went wrong: " + err.message);
+  }
+  $("go").disabled = false;
+});
+
+$("chips").addEventListener("click", (event) => {
+  if (event.target.tagName !== "BUTTON") return;
+  $("variant").value = event.target.textContent;
+  if (api) $("ask").requestSubmit();
+});
+
+loadEngine().then((web) => {
+  api = web;
+  $("go").disabled = false;
+  say("Ready. Type a variant or pick an example.");
+}).catch((err) => {
+  say("The rule engine could not be loaded. An internet connection is needed. (" + err.message + ")");
+});
+</script>
+</body>
+</html>

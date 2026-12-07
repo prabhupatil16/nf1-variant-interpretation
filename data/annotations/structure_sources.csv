@@ -1,0 +1,2 @@
+pmid,short,authors,title,journal,year,volume,issue,pages,doi,pdb,used_for,retrieved_from
+34707296,Naschberger et al. 2021,"Naschberger A, Baradaran R, Rupp B, Carroni M",The structure of neurofibromin isoform 2 reveals different functional states.,Nature,2021,599,,315-319,10.1038/s41586-021-04024-x,7PGR,"residue context in every report (burial, helix, distance to the partner copy)","PubMed, 2026-12-05 (as recorded in README.md)"

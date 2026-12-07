@@ -1,0 +1,30 @@
+# Python and local environments
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.DS_Store
+
+# Data built or downloaded by the scripts: not redistributed (see README, "Data not included")
+data/**/*.csv
+data/**/*.json
+data/**/*.tsv
+data/**/*.txt
+data/**/*.xlsx
+data/**/*.fa
+data/**/*.fa.gz
+data/**/*.fai
+data/**/*.pdb
+data/cache/
+data/scored/
+data/reference/
+reports/
+!data/annotations/*.csv
+
+# Keys and licensed programs: never in this repository
+external/
+ThermoMPNN/
+*.rtf
+*.key
+.env
+!data/pangolin_table/exon_edge_snvs_to_score.csv

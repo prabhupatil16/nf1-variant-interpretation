@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "NF1 variant interpretation"
+version: "0.3.0"
+date-released: "2026-12-06"
+license: Apache-2.0
+authors:
+  - family-names: "Patil"
+    given-names: "Prabhumallikarjun"
+    affiliation: "Emory University School of Medicine and Children's Healthcare of Atlanta"
+keywords:
+  - neurofibromatosis type 1
+  - NF1
+  - variant interpretation
+  - RNA splicing
+  - ClinGen

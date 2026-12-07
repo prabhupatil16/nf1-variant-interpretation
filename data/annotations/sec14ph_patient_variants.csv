@@ -1,0 +1,11 @@
+dna_change_as_printed,protein_change_as_printed,soluble_and_folded,melting_temperature,crystal_structure,neurofibromin_in_patient_cells,note
+c.4750A>G,p.I1584V,yes,as wild type,3P7Z,present at normal level,
+c.4768C>T,p.R1590W,no entry in the table,no entry,,,"Table cells are blank in the retrieved text. The paper says most mutations near the lipid pocket were poorly soluble but does not name them in the passages retrieved."
+c.4861_4862delinsAG,p.V1621R,yes,as wild type,,,
+c.4973_4978delTCTATA,p.I1658_Y1659del,no entry in the table,no entry,,,Blank cells in the retrieved text.
+,p.N1662K,no entry in the table,no entry,,,No DNA name printed. Blank cells.
+c.5136_5137insGGGCATGAACAACAGAAACTACCTGCTGCCACCTTGGCTTTA,p.L1713_E1714insGHEQQKLPAATLAL,yes,lower (about 325 K against about 335 K),3PEG,,"The 'tandem duplication (TD)' of the linker; the retrieved table splits this entry over two lines."
+c.5248_5250delAAA,p.K1750del,yes,lower (about 325 K against about 335 K),3PG7,present at normal level,Reduced PtdInsP binding in overlay; cage lipid content unchanged.
+c.5290G>T,p.A1764S,yes,as wild type,,,
+c.5360C>G,p.T1787M,no entry in the table,no entry,,,"Blank cells. As printed the DNA and protein names do not agree (C>G at this codon does not give Thr>Met); not corrected here."
+c.5435T>C,p.R1812P,yes,as wild type,,,"As printed the DNA and protein names may not agree; not corrected here."
